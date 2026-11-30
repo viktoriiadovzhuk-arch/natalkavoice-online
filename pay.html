@@ -17,13 +17,13 @@
   fbq('init', '1280801630257821');
   fbq('track', 'PageView');
   var evId='ic_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);
-  fbq('track', 'InitiateCheckout', {value: 799, currency: 'UAH'}, {eventID: evId});
+  fbq('track', 'InitiateCheckout', {value: 899, currency: 'UAH'}, {eventID: evId});
   function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
   fetch('/.netlify/functions/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({event_name:'InitiateCheckout',event_id:evId,value:799,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
+    body:JSON.stringify({event_name:'InitiateCheckout',event_id:evId,value:899,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
   }).catch(function(){});
   fetch('/.netlify/functions/meta-capi-2',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({event_name:'InitiateCheckout',event_id:evId,value:799,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
+    body:JSON.stringify({event_name:'InitiateCheckout',event_id:evId,value:899,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
   }).catch(function(){});
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2104850950366655&ev=PageView&noscript=1"/></noscript>
@@ -178,7 +178,7 @@ footer p+p{margin-top:.5rem}
       <h2 class="sheet-t">Голос на мільйон</h2>
       <p class="remark">Онлайн-курс Наталки Денисенко</p>
       <div class="price">
-        <p class="now"><span class="ringed">799<svg class="ring" aria-hidden="true" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M60 4C30 1 5 12 4 30s26 27 52 26 41-14 40-30S72 3 44 6"/></svg></span> <small>грн</small></p>
+        <p class="now"><span class="ringed">899<svg class="ring" aria-hidden="true" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M60 4C30 1 5 12 4 30s26 27 52 26 41-14 40-30S72 3 44 6"/></svg></span> <small>грн</small></p>
         <p class="old">2 890 грн<svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M1 16C30 12 66 8 99 3"/></svg></p>
       </div>
       <label class="email-label" for="email">Твій email</label>
@@ -186,7 +186,7 @@ footer p+p{margin-top:.5rem}
       <p class="email-hint">Сюди прийде доступ до курсу та пароль</p>
       <p class="email-error" id="emailError">Введи коректний email</p>
       <button class="btn pay-btn" id="payBtn" onclick="createPayment()">
-        <span class="btn-text">Оплатити 799 грн</span>
+        <span class="btn-text">Оплатити 899 грн</span>
         <div class="spinner"></div>
       </button>
       <div class="error-msg" id="errorMsg"></div>
@@ -216,7 +216,7 @@ footer p+p{margin-top:.5rem}
   //  КОНФІГУРАЦІЯ
   // ============================================================
   const CONFIG = {
-    amount: 79900,                                   // 799 грн у копійках
+    amount: 89900,                                   // 899 грн у копійках
     description: "Оплата курсу «Голос на мільйон»",
     redirectUrl: "https://golosnamillion.netlify.app/thank-you",  // → сторінка подяки з OTO
   };
