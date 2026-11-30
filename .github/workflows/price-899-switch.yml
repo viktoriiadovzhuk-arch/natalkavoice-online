@@ -1,0 +1,42 @@
+# Одноразова зміна ціни «Голосу на мільйон» на 899 грн.
+# 1 грудня 2026, 00:00 за Києвом (= 30 листопада, 22:00 UTC) зливає гілку price-899 у main.
+# Netlify після цього сам деплоїть сайт. Сама гілка price-899 видаляє цей файл, тож розклад спрацює лише раз.
+name: Price 899 switch
+
+on:
+  schedule:
+    - cron: "30 21 30 11 *"   # стартуємо о 23:30 за Києвом із запасом, далі чекаємо до 00:00
+  workflow_dispatch:           # ручний запуск з вкладки Actions (злиття відбудеться одразу)
+
+permissions:
+  contents: write
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Wait until 00:00 Kyiv (22:00 UTC)
+        if: github.event_name == 'schedule'
+        run: |
+          target=$(date -u -d "2026-11-30 22:00:00" +%s)
+          now=$(date -u +%s)
+          if [ "$now" -gt $((target + 86400)) ]; then
+            echo "Дата минула, нічого не роблю"; exit 1
+          fi
+          if [ "$now" -lt "$target" ]; then
+            echo "Чекаю $((target - now)) с"; sleep $((target - now))
+          fi
+
+      - name: Merge price-899 into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git fetch origin price-899
+          git merge --no-ff origin/price-899 -m "Ціна «Голосу на мільйон» 899 грн з 1 грудня"
+          git push origin HEAD:main
