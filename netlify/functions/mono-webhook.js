@@ -65,7 +65,7 @@ exports.handler = async (event) => {
       event_data: {
         product_name: "Голос на мільйон",
         invoice_id: invoiceId,
-        amount: webhookData.amount ? (webhookData.amount / 100).toFixed(2) : "799.00",
+        amount: webhookData.amount ? (webhookData.amount / 100).toFixed(2) : "899.00",
         currency: "UAH",
         status: "success",
       },
