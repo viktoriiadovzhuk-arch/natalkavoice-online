@@ -10,9 +10,14 @@
 <meta property="og:image" content="https://natalkavoice.online/adsnew/img/og.jpg">
 <meta name="theme-color" content="#080808">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;600;800&family=Fira+Sans+Extra+Condensed:wght@800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/images/ads/hero-1000.webp" imagesrcset="/images/ads/hero-600.webp 600w, /images/ads/hero-1000.webp 1000w" imagesizes="(min-width:1000px) 53vw, min(112vw, 560px)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/golos-text.min.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/fira-xcond-900.min.woff2" crossorigin>
+<style>
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/golos-text.min.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans Extra Condensed";font-style:normal;font-weight:900;font-display:swap;src:url(/fonts/fira-xcond-900.min.woff2) format("woff2")}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/caveat-700.min.woff2) format("woff2")}
+</style>
 <script>
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
@@ -357,7 +362,7 @@ footer p+p{margin-top:.5rem}
   <!-- 1. ПЕРШИЙ ЕКРАН -->
   <section class="hero" data-cta-zone aria-label="Голос на мільйон, перший екран">
     <p class="hero-top label">Онлайн-курс · акторка й голос Мавки Наталка Денисенко</p>
-    <figure class="hero-pic"><img class="photo" src="/adsnew/img/hero.jpg" width="1000" height="1500" alt="Наталка Денисенко на чорному тлі сцени, руки на поясі, дивиться прямо в камеру" fetchpriority="high"></figure>
+    <figure class="hero-pic"><img class="photo" src="/images/ads/hero-1000.webp" srcset="/images/ads/hero-600.webp 600w, /images/ads/hero-1000.webp 1000w" sizes="(min-width:1000px) 53vw, min(112vw, 560px)" width="1000" height="1500" decoding="async" alt="Наталка Денисенко на чорному тлі сцени, руки на поясі, дивиться прямо в камеру" fetchpriority="high"></figure>
     <div class="wrap hero-body">
       <h1 aria-label="Голос на мільйон">
         <span class="l l1">Голос <i class="ps" aria-hidden="true">/</i> на</span>
@@ -380,7 +385,7 @@ footer p+p{margin-top:.5rem}
   <section class="sect cues on-paper grain" aria-label="Для кого цей курс">
     <div class="wrap cues-grid">
       <figure class="cues-pic reveal">
-        <img class="photo" src="/adsnew/img/ribbon.jpg" width="1001" height="1500" loading="lazy" alt="Наталка в білому тримає чорну стрічку перед ротом">
+        <img class="photo" src="/images/ads/ribbon-1000.webp" srcset="/images/ads/ribbon-600.webp 600w, /images/ads/ribbon-1000.webp 1000w" sizes="(min-width:1000px) 40vw, 100vw" width="1001" height="1500" loading="lazy" decoding="async" alt="Наталка в білому тримає чорну стрічку перед ротом">
         <span class="hand" aria-hidden="true">рот заклеєно. пауза затягнулась</span>
       </figure>
       <div class="cues-main">
@@ -431,7 +436,7 @@ footer p+p{margin-top:.5rem}
       <div class="bento">
         <article class="card r b5 reveal"><p class="was">Тебе перепитують після кожного речення</p><h3>Дикція, яку чують з першого разу</h3></article>
         <article class="card m b3 reveal">
-          <img class="photo" src="/adsnew/img/mirror.jpg" width="1001" height="1500" loading="lazy" alt="Наталка підносить до губ уламок дзеркала">
+          <img class="photo" src="/images/ads/mirror-1000.webp" srcset="/images/ads/mirror-600.webp 600w, /images/ads/mirror-1000.webp 1000w" sizes="(min-width:1000px) 25vw, 100vw" width="1001" height="1500" loading="lazy" decoding="async" alt="Наталка підносить до губ уламок дзеркала">
           <div class="in"><p class="was">Не можеш слухати себе на записі</p><h3>Звучиш так, що сама хочеш себе слухати</h3></div>
         </article>
         <article class="card b4 reveal"><p class="was">Голос тремтить, коли всі дивляться на тебе</p><h3>Спокійно, навіть коли хвилюєшся</h3></article>
@@ -469,7 +474,7 @@ footer p+p{margin-top:.5rem}
   <section class="sect auth on-paper grain" aria-label="Наталка Денисенко">
     <div class="wrap auth-grid">
       <figure class="auth-pic reveal">
-        <img class="photo" src="/adsnew/img/author.jpg" width="1001" height="1500" loading="lazy" alt="Наталка Денисенко в білому тренчі в майстерні скульптора, рука на підборідді гіпсової статуї">
+        <img class="photo" src="/images/ads/author-1000.webp" srcset="/images/ads/author-600.webp 600w, /images/ads/author-1000.webp 1000w" sizes="(min-width:1000px) 50vw, 90vw" width="1001" height="1500" loading="lazy" decoding="async" alt="Наталка Денисенко в білому тренчі в майстерні скульптора, рука на підборідді гіпсової статуї">
         <figcaption class="tag label">Голос Мавки · серіал «Кріпосна»</figcaption>
       </figure>
       <div class="auth-txt">
@@ -504,12 +509,12 @@ footer p+p{margin-top:.5rem}
       </div>
       <p class="rev-quote reveal">«Колеги по роботі відразу це помітили і зауважили, що я впевненіше говорю»</p>
       <div class="rev-grid" tabindex="0" aria-label="Скріни відгуків, гортай убік">
-        <img class="reveal" src="/adsnew/img/rev/r16.jpg" width="561" height="900" loading="lazy" alt="Відгук: спочатку було соромно надіслати відео, а потім колеги помітили, що вона впевненіше говорить">
-        <img class="reveal" src="/adsnew/img/rev/r20.jpg" width="642" height="900" loading="lazy" alt="Відгук: результати були помітні, бо вперше за довгий час представила презентацію з упевненістю">
-        <img class="reveal" src="/adsnew/img/rev/r25.jpg" width="900" height="693" loading="lazy" alt="Відгук: нарешті зрозуміла свій справжній тембр, мова стала гарнішою й наповненою">
-        <img class="reveal" src="/adsnew/img/rev/r24.jpg" width="900" height="613" loading="lazy" alt="Відгук: записує сторіс і читає свої вірші, вони набувають іншого звучання">
-        <img class="reveal" src="/adsnew/img/rev/r23.jpg" width="626" height="900" loading="lazy" alt="Відгук: раніше ніколи не розповіла б вірш перед усією школою, а зараз із задоволенням">
-        <img class="reveal" src="/adsnew/img/rev/r14.jpg" width="900" height="897" loading="lazy" alt="Відгук: стала набагато впевненішою в собі, голос став гучнішим, вимова чіткішою">
+        <img class="reveal" src="/images/ads/rev/r16.webp" width="561" height="900" loading="lazy" decoding="async" alt="Відгук: спочатку було соромно надіслати відео, а потім колеги помітили, що вона впевненіше говорить">
+        <img class="reveal" src="/images/ads/rev/r20.webp" width="642" height="900" loading="lazy" decoding="async" alt="Відгук: результати були помітні, бо вперше за довгий час представила презентацію з упевненістю">
+        <img class="reveal" src="/images/ads/rev/r25.webp" width="900" height="693" loading="lazy" decoding="async" alt="Відгук: нарешті зрозуміла свій справжній тембр, мова стала гарнішою й наповненою">
+        <img class="reveal" src="/images/ads/rev/r24.webp" width="900" height="613" loading="lazy" decoding="async" alt="Відгук: записує сторіс і читає свої вірші, вони набувають іншого звучання">
+        <img class="reveal" src="/images/ads/rev/r23.webp" width="626" height="900" loading="lazy" decoding="async" alt="Відгук: раніше ніколи не розповіла б вірш перед усією школою, а зараз із задоволенням">
+        <img class="reveal" src="/images/ads/rev/r14.webp" width="900" height="897" loading="lazy" decoding="async" alt="Відгук: стала набагато впевненішою в собі, голос став гучнішим, вимова чіткішою">
       </div>
     </div>
   </section>
@@ -572,7 +577,7 @@ footer p+p{margin-top:.5rem}
 
   <!-- 9. ФІНАЛ -->
   <section class="sect final" data-cta-zone aria-label="Останній заклик">
-    <figure class="final-pic"><img class="photo" src="/adsnew/img/final.jpg" width="1001" height="1500" loading="lazy" alt="Наталка сміється, знімає з себе прозору плівку, що розлітається крилами"></figure>
+    <figure class="final-pic"><img class="photo" src="/images/ads/final-1000.webp" srcset="/images/ads/final-600.webp 600w, /images/ads/final-1000.webp 1000w" sizes="(min-width:1000px) 50vw, 100vw" width="1001" height="1500" loading="lazy" decoding="async" alt="Наталка сміється, знімає з себе прозору плівку, що розлітається крилами"></figure>
     <div class="final-body wrap">
       <h2 class="reveal">Ти варта того,<br>щоб тебе <span class="mk">чули<svg class="pen" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 7C60 3 110 9 170 5s90-2 128 2"/></svg></span></h2>
       <p class="sub reveal">Онлайн-курс акторки Наталки Денисенко.<br>899 грн замість 2 890 грн.</p>
