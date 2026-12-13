@@ -1,6 +1,8 @@
 // Netlify Function: створення платежу Monobank
 // POST /.netlify/functions/create-invoice
 
+const { recordLead } = require("../lib/leads");
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: JSON.stringify({ error: "Method Not Allowed" }) };
@@ -19,7 +21,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: "Invalid JSON" }) };
   }
 
-  const { amount, description, redirectUrl, email, product } = body;
+  const { amount, description, redirectUrl, email, product, utm } = body;
 
   if (!amount || !redirectUrl) {
     return { statusCode: 400, body: JSON.stringify({ error: "amount and redirectUrl required" }) };
@@ -75,6 +77,9 @@ exports.handler = async (event) => {
         body: JSON.stringify({ error: "Monobank API error", details: data }),
       };
     }
+
+    // Заявка для звіту реклами. Помилка запису не заважає оплаті.
+    await recordLead(event, { invoiceId: data.invoiceId, email, product, amount, utm });
 
     return {
       statusCode: 200,

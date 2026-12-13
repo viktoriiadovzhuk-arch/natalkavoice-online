@@ -1,5 +1,30 @@
 [build]
   functions = "netlify/functions"
+
+# Код функцій і службові файли не віддаємо відвідувачам
+[[redirects]]
+  from = "/netlify/*"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README-netlify.md"
+  to = "/"
+  status = 404
+  force = true
  
 # Головна = комплексний курс
 [[redirects]]
