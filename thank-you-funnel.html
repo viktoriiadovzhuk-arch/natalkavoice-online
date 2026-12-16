@@ -16,16 +16,24 @@
   fbq('init', '2104850950366655');
   fbq('init', '1280801630257821');
   fbq('track', 'PageView');
-  var evId='pur_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);
-  fbq('track', 'Purchase', {value: 799.00, currency: 'UAH'}, {eventID: evId});
   function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
-  var em=localStorage.getItem('mono_email')||'';
-  fetch('/.netlify/functions/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({event_name:'Purchase',event_id:evId,email:em,value:799,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
-  }).catch(function(){});
-  fetch('/.netlify/functions/meta-capi-2',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({event_name:'Purchase',event_id:evId,email:em,value:799,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
-  }).catch(function(){});
+  // Purchase лише за оплачений рахунок і лише раз: перевіряє meta-purchase
+  (function(){
+    var inv=localStorage.getItem('gnm_pay_inv');
+    if(!inv||localStorage.getItem('gnm_pur_'+inv))return;
+    var tries=0;
+    function ask(){
+      fetch('/.netlify/functions/meta-purchase',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({invoiceId:inv,source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
+      }).then(function(r){return r.json();}).then(function(d){
+        if(d.status==='success'){
+          fbq('track','Purchase',{value:d.value,currency:'UAH'},{eventID:d.eventId});
+          localStorage.setItem('gnm_pur_'+inv,'1');
+        }else if(d.retry&&++tries<6){setTimeout(ask,2500);}
+      }).catch(function(){});
+    }
+    ask();
+  })();
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2104850950366655&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel + CAPI -->

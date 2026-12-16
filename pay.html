@@ -218,7 +218,7 @@ footer p+p{margin-top:.5rem}
   const CONFIG = {
     amount: 89900,                                   // 899 грн у копійках
     description: "Оплата курсу «Голос на мільйон»",
-    redirectUrl: "https://golosnamillion.netlify.app/thank-you",  // → сторінка подяки з OTO
+    redirectUrl: location.origin + "/thank-you",  // той самий домен, щоб подяка бачила номер рахунку
   };
 
   // ============================================================
@@ -278,6 +278,7 @@ footer p+p{margin-top:.5rem}
 
       // Зберігаємо дані для сторінки результату
       localStorage.setItem("mono_invoiceId", data.invoiceId);
+      localStorage.setItem("gnm_pay_inv", data.invoiceId);  // для Purchase на подяці
       localStorage.setItem("mono_email", email);
 
       // Переходимо на Monobank

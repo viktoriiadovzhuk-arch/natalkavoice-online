@@ -56,6 +56,11 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: "event_name required" }) };
   }
 
+  // Purchase шле лише meta-purchase після перевірки оплати в Monobank
+  if (event_name === "Purchase") {
+    return { statusCode: 400, headers, body: JSON.stringify({ error: "Purchase goes through meta-purchase" }) };
+  }
+
   const user_data = {};
   if (email) user_data.em = [sha256(email)];
   if (phone) user_data.ph = [sha256(phone)];
@@ -117,3 +122,7 @@ exports.handler = async (event) => {
     };
   }
 };
+
+// Для meta-purchase: той самий піксель і токен
+exports.PIXEL_ID = PIXEL_ID;
+exports.ACCESS_TOKEN = ACCESS_TOKEN;
