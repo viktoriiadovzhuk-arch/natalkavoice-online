@@ -6,6 +6,11 @@
 // ВАЖЛИВО: SendPulse читає змінні ПЛАСКИМИ полями верхнього рівня.
 // Вкладений об'єкт він ігнорує — доходять лише email і phone.
 
+const { verifiedPayment } = require("../lib/mono");
+
+// Суми, за які цей вебхук видає доступ (у копійках)
+const ALLOWED_AMOUNTS = [59900, 99900];
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: "Method Not Allowed" };
@@ -36,7 +41,21 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: "OK" };
   }
 
-  let email = reference;
+  // Не віримо тілу запиту: його може надіслати будь-хто.
+  // Перевіряємо в Monobank, що рахунок справді оплачений на очікувану суму.
+  let verified;
+  try {
+    verified = await verifiedPayment(invoiceId, MONO_TOKEN, ALLOWED_AMOUNTS);
+  } catch (err) {
+    console.error("mono-ranok-webhook-upgrade: payment check failed:", err.message);
+    return { statusCode: 500, body: "Payment check failed" };
+  }
+  if (!verified) {
+    console.warn(`mono-ranok-webhook-upgrade: invoice ${invoiceId} is not a paid purchase, ignoring`);
+    return { statusCode: 200, body: "OK - not verified" };
+  }
+
+  let email = verified.reference;
 
   if (!email) {
     try {
@@ -69,8 +88,8 @@ exports.handler = async (event) => {
     orderDate = new Date().toISOString();
   }
 
-  const productPrice = webhookData.amount
-    ? (webhookData.amount / 100).toFixed(2)
+  const productPrice = verified.amount
+    ? (verified.amount / 100).toFixed(2)
     : "599.00";
 
   try {

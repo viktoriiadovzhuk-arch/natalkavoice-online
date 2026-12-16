@@ -4,6 +4,11 @@
 // Monobank надсилає POST з invoiceId та status.
 // Email лежить у reference (його кладе mono-ranok-create.js).
 
+const { verifiedPayment } = require("../lib/mono");
+
+// Суми, за які цей вебхук видає доступ (у копійках)
+const ALLOWED_AMOUNTS = [79900, 99900];
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: "Method Not Allowed" };
@@ -34,7 +39,21 @@ exports.handler = async (event) => {
     return { statusCode: 200, body: "OK" };
   }
 
-  let email = reference;
+  // Не віримо тілу запиту: його може надіслати будь-хто.
+  // Перевіряємо в Monobank, що рахунок справді оплачений на очікувану суму.
+  let verified;
+  try {
+    verified = await verifiedPayment(invoiceId, MONO_TOKEN, ALLOWED_AMOUNTS);
+  } catch (err) {
+    console.error("mono-ranok-webhook-base: payment check failed:", err.message);
+    return { statusCode: 500, body: "Payment check failed" };
+  }
+  if (!verified) {
+    console.warn(`mono-ranok-webhook-base: invoice ${invoiceId} is not a paid purchase, ignoring`);
+    return { statusCode: 200, body: "OK - not verified" };
+  }
+
+  let email = verified.reference;
 
   if (!email) {
     try {
@@ -62,7 +81,7 @@ exports.handler = async (event) => {
       event_data: {
         product_name: "Базовий курс «Голос на мільйон»",
         invoice_id: invoiceId,
-        amount: webhookData.amount ? (webhookData.amount / 100).toFixed(2) : "799.00",
+        amount: verified.amount ? (verified.amount / 100).toFixed(2) : "799.00",
         currency: "UAH",
         status: "success",
         source: "ranok",

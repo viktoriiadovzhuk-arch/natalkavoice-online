@@ -5,6 +5,11 @@
 // Ми перевіряємо статус, дістаємо email з reference,
 // і відправляємо подію purchase в SendPulse.
 
+const { verifiedPayment } = require("../lib/mono");
+
+// Суми, за які цей вебхук видає доступ (у копійках)
+const ALLOWED_AMOUNTS = [89900, 79900];
+
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: "Method Not Allowed" };
@@ -35,7 +40,21 @@ exports.handler = async (event) => {
   }
 
   // Email зберігається в reference (ми його туди записали при створенні рахунку)
-  let email = reference;
+  // Не віримо тілу запиту: його може надіслати будь-хто.
+  // Перевіряємо в Monobank, що рахунок справді оплачений на очікувану суму.
+  let verified;
+  try {
+    verified = await verifiedPayment(invoiceId, MONO_TOKEN, ALLOWED_AMOUNTS);
+  } catch (err) {
+    console.error("mono-webhook: payment check failed:", err.message);
+    return { statusCode: 500, body: "Payment check failed" };
+  }
+  if (!verified) {
+    console.warn(`mono-webhook: invoice ${invoiceId} is not a paid purchase, ignoring`);
+    return { statusCode: 200, body: "OK - not verified" };
+  }
+
+  let email = verified.reference;
 
   // Якщо reference порожній — спробуємо дістати зі статусу рахунку
   if (!email) {
@@ -65,7 +84,7 @@ exports.handler = async (event) => {
       event_data: {
         product_name: "Голос на мільйон",
         invoice_id: invoiceId,
-        amount: webhookData.amount ? (webhookData.amount / 100).toFixed(2) : "899.00",
+        amount: verified.amount ? (verified.amount / 100).toFixed(2) : "899.00",
         currency: "UAH",
         status: "success",
       },
