@@ -218,7 +218,7 @@ footer p+p{margin-top:.5rem}
   const CONFIG = {
     amount: 79900,                                   // 799 грн у копійках (сторінка /funnel)
     description: "Оплата курсу «Голос на мільйон»",
-    redirectUrl: "https://golosnamillion.netlify.app/thank-you-funnel",  // → сторінка подяки з OTO
+    redirectUrl: location.origin + "/thank-you-funnel",  // той самий домен, щоб сторінка подяки бачила номер рахунку
   };
 
   // ============================================================

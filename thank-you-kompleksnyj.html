@@ -18,7 +18,28 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1627093104828121');
   fbq('track', 'PageView');
-  fbq('track', 'Purchase', {value: 1999.00, currency: 'UAH'});
+  // Покупку надсилаємо лише після того, як Monobank підтвердив оплату,
+  // і лише раз на рахунок (повторне відкриття сторінки не рахується).
+  (function(){
+    var id=new URLSearchParams(location.search).get('invoiceId')||localStorage.getItem('mono_invoiceId');
+    if(!id||localStorage.getItem('pur_sent_'+id))return;
+    var tries=0;
+    function check(){
+      fetch('/.netlify/functions/check-status?invoiceId='+encodeURIComponent(id)+'&product=kompleksnyj')
+        .then(function(r){return r.json();})
+        .then(function(s){
+          if(s.status==='success'&&[199900].indexOf(s.amount)>=0){
+            if(localStorage.getItem('pur_sent_'+id))return;
+            localStorage.setItem('pur_sent_'+id,'1');
+            var evId='pur_'+id, val=s.amount/100;
+            fbq('track','Purchase',{value:val,currency:'UAH'},{eventID:evId});
+          }else if(['created','processing','hold'].indexOf(s.status)>=0&&++tries<20){
+            setTimeout(check,3000);
+          }
+        }).catch(function(){if(++tries<20)setTimeout(check,3000);});
+    }
+    check();
+  })();
   </script>
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=1627093104828121&ev=PageView&noscript=1"

@@ -16,16 +16,33 @@
   fbq('init', '2104850950366655');
   fbq('init', '1280801630257821');
   fbq('track', 'PageView');
-  var evId='pur_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);
-  fbq('track', 'Purchase', {value: 899.00, currency: 'UAH'}, {eventID: evId});
-  function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
-  var em=localStorage.getItem('mono_email')||'';
-  fetch('/.netlify/functions/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({event_name:'Purchase',event_id:evId,email:em,value:899,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
-  }).catch(function(){});
-  fetch('/.netlify/functions/meta-capi-2',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({event_name:'Purchase',event_id:evId,email:em,value:899,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
-  }).catch(function(){});
+  // Покупку надсилаємо лише після того, як Monobank підтвердив оплату,
+  // і лише раз на рахунок (повторне відкриття сторінки не рахується).
+  (function(){
+    var id=new URLSearchParams(location.search).get('invoiceId')||localStorage.getItem('mono_invoiceId');
+    if(!id||localStorage.getItem('pur_sent_'+id))return;
+    var tries=0;
+    function check(){
+      fetch('/.netlify/functions/check-status?invoiceId='+encodeURIComponent(id))
+        .then(function(r){return r.json();})
+        .then(function(s){
+          if(s.status==='success'&&[89900,79900].indexOf(s.amount)>=0){
+            if(localStorage.getItem('pur_sent_'+id))return;
+            localStorage.setItem('pur_sent_'+id,'1');
+            var evId='pur_'+id, val=s.amount/100;
+            fbq('track','Purchase',{value:val,currency:'UAH'},{eventID:evId});
+            function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
+            var body=JSON.stringify({event_name:'Purchase',event_id:evId,invoice_id:id,email:localStorage.getItem('mono_email')||'',value:val,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')});
+            ['meta-capi','meta-capi-2'].forEach(function(f){
+              fetch('/.netlify/functions/'+f,{method:'POST',headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
+            });
+          }else if(['created','processing','hold'].indexOf(s.status)>=0&&++tries<20){
+            setTimeout(check,3000);
+          }
+        }).catch(function(){if(++tries<20)setTimeout(check,3000);});
+    }
+    check();
+  })();
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2104850950366655&ev=PageView&noscript=1"/></noscript>
   <!-- End Meta Pixel + CAPI -->

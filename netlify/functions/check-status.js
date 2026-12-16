@@ -6,8 +6,15 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: JSON.stringify({ error: "Method Not Allowed" }) };
   }
 
-  const MONO_TOKEN = process.env.MONO_TOKEN || "mmxgPCuhuk3xWuKoPwJK7OA";
+  const product = event.queryStringParameters?.product;
+  const MONO_TOKEN = product === "kompleksnyj"
+    ? process.env.MONO_TOKEN_KOMPLEKSNYJ
+    : process.env.MONO_TOKEN || "mmxgPCuhuk3xWuKoPwJK7OA";
   const invoiceId = event.queryStringParameters?.invoiceId;
+
+  if (!MONO_TOKEN) {
+    return { statusCode: 503, body: JSON.stringify({ error: "Monobank token is not set" }) };
+  }
 
   if (!invoiceId) {
     return { statusCode: 400, body: JSON.stringify({ error: "invoiceId is required" }) };

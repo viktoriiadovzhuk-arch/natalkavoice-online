@@ -5,6 +5,9 @@
 // і відправляє в Facebook Conversions API.
  
 const crypto = require("crypto");
+const { invoiceStatus, validInvoiceId } = require("../lib/mono");
+
+const BASE_AMOUNTS = [89900, 79900]; // «Голос на мільйон»: 899 і 799 грн
  
 const PIXEL_ID = "2104850950366655";
 const ACCESS_TOKEN =
@@ -51,12 +54,34 @@ exports.handler = async (event) => {
     user_agent,
     fbc,
     fbp,
+    invoice_id,
   } = body;
  
   if (!event_name) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: "event_name required" }) };
   }
  
+  // Purchase приймаємо лише для рахунку, який Monobank підтвердив як оплачений.
+  // Сума й ідентифікатор події беруться з рахунку, а не з браузера.
+  let purchaseValue = value;
+  let purchaseEventId = event_id;
+  if (event_name === "Purchase") {
+    if (!validInvoiceId(invoice_id)) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: "invoice_id required for Purchase" }) };
+    }
+    try {
+      const inv = await invoiceStatus(invoice_id);
+      if (inv.status !== "success" || !BASE_AMOUNTS.includes(inv.amount)) {
+        return { statusCode: 409, headers, body: JSON.stringify({ error: "Invoice is not a paid course purchase" }) };
+      }
+      purchaseValue = inv.amount / 100;
+      purchaseEventId = `pur_${invoice_id}`;
+    } catch (err) {
+      console.error("Meta CAPI: invoice check failed:", err.message);
+      return { statusCode: 502, headers, body: JSON.stringify({ error: "Invoice check failed" }) };
+    }
+  }
+
   const user_data = {};
   if (email) user_data.em = [sha256(email)];
   if (phone) user_data.ph = [sha256(phone)];
@@ -77,13 +102,13 @@ exports.handler = async (event) => {
     user_data: user_data,
   };
  
-  if (event_id) eventData.event_id = event_id;
+  if (purchaseEventId) eventData.event_id = purchaseEventId;
   if (source_url) eventData.event_source_url = source_url;
  
-  if (value || currency) {
+  if (purchaseValue || currency) {
     eventData.custom_data = {};
     if (currency) eventData.custom_data.currency = currency;
-    if (value) eventData.custom_data.value = String(value);
+    if (purchaseValue) eventData.custom_data.value = String(purchaseValue);
   }
  
   const payload = { data: [eventData] };
