@@ -37,12 +37,11 @@
             if(localStorage.getItem('pur_sent_'+id))return;
             localStorage.setItem('pur_sent_'+id,'1');
             var evId='pur_'+id, val=s.amount/100;
-            fbq('track','Purchase',{value:val,currency:'UAH'},{eventID:evId});
+            // Покупка лише в набір даних golos_datas_moh, щоб кабінет не рахував її двічі
+            fbq('trackSingle','1280801630257821','Purchase',{value:val,currency:'UAH'},{eventID:evId});
             function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
             var body=JSON.stringify({event_name:'Purchase',event_id:evId,invoice_id:id,email:localStorage.getItem('mono_email')||'',value:val,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')});
-            ['meta-capi','meta-capi-2'].forEach(function(f){
-              fetch('/.netlify/functions/'+f,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
-            });
+            fetch('/.netlify/functions/meta-capi-2',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
           }else if(['created','processing','hold'].indexOf(s.status)>=0&&++tries<20){
             setTimeout(check,3000);
           }

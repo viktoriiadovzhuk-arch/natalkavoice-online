@@ -66,25 +66,9 @@ exports.handler = async (event) => {
   const user_data_extra = {};
   let purchaseValue = value;
   let purchaseEventId = event_id;
+  // Покупки рахує лише набір даних golos_datas_moh (meta-capi-2), тут їх не приймаємо
   if (event_name === "Purchase") {
-    if (!validInvoiceId(invoice_id)) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: "invoice_id required for Purchase" }) };
-    }
-    try {
-      const inv = await invoiceStatus(invoice_id);
-      if (inv.status !== "success" || !BASE_AMOUNTS.includes(inv.amount)) {
-        return { statusCode: 409, headers, body: JSON.stringify({ error: "Invoice is not a paid course purchase" }) };
-      }
-      purchaseValue = inv.amount / 100;
-      // Пошта з рахунку: є навіть тоді, коли браузер її не зберіг
-      if (!email && typeof inv.reference === "string" && inv.reference.includes("@")) {
-        user_data_extra.em = [sha256(inv.reference)];
-      }
-      purchaseEventId = `pur_${invoice_id}`;
-    } catch (err) {
-      console.error("Meta CAPI: invoice check failed:", err.message);
-      return { statusCode: 502, headers, body: JSON.stringify({ error: "Invoice check failed" }) };
-    }
+    return { statusCode: 400, headers, body: JSON.stringify({ error: "Purchase goes to meta-capi-2 only" }) };
   }
 
   const user_data = {};
