@@ -13,6 +13,8 @@
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  // Куки Meta одразу: серверна подія йде раніше, ніж завантажиться піксель
+  (function(){var c=document.cookie,t=Date.now(),h=location.hostname,d=/natalkavoice\.online$/.test(h)?';domain=.natalkavoice.online':'',e=';path=/;max-age=7776000;SameSite=Lax'+d;if(!/(?:^|; )_fbp=/.test(c))document.cookie='_fbp=fb.1.'+t+'.'+Math.floor(Math.random()*2147483647)+e;var q=new URLSearchParams(location.search).get('fbclid');if(q&&!/(?:^|; )_fbc=/.test(c))document.cookie='_fbc=fb.1.'+t+'.'+q+e;})();
   fbq('init', '2104850950366655');
   fbq('init', '1280801630257821');
   fbq('track', 'PageView');
