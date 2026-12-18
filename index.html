@@ -19,10 +19,10 @@
   var evId='pv_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);
   fbq('track', 'PageView', {}, {eventID: evId});
   function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
-  fetch('/.netlify/functions/meta-capi',{method:'POST',headers:{'Content-Type':'application/json'},
+  fetch('/.netlify/functions/meta-capi',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
     body:JSON.stringify({event_name:'PageView',event_id:evId,source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
   }).catch(function(){});
-  fetch('/.netlify/functions/meta-capi-2',{method:'POST',headers:{'Content-Type':'application/json'},
+  fetch('/.netlify/functions/meta-capi-2',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
     body:JSON.stringify({event_name:'PageView',event_id:evId,source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')})
   }).catch(function(){});
   </script>
