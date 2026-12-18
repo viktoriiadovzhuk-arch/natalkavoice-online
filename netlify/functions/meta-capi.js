@@ -63,6 +63,7 @@ exports.handler = async (event) => {
  
   // Purchase приймаємо лише для рахунку, який Monobank підтвердив як оплачений.
   // Сума й ідентифікатор події беруться з рахунку, а не з браузера.
+  const user_data_extra = {};
   let purchaseValue = value;
   let purchaseEventId = event_id;
   if (event_name === "Purchase") {
@@ -75,6 +76,10 @@ exports.handler = async (event) => {
         return { statusCode: 409, headers, body: JSON.stringify({ error: "Invoice is not a paid course purchase" }) };
       }
       purchaseValue = inv.amount / 100;
+      // Пошта з рахунку: є навіть тоді, коли браузер її не зберіг
+      if (!email && typeof inv.reference === "string" && inv.reference.includes("@")) {
+        user_data_extra.em = [sha256(inv.reference)];
+      }
       purchaseEventId = `pur_${invoice_id}`;
     } catch (err) {
       console.error("Meta CAPI: invoice check failed:", err.message);
@@ -88,10 +93,14 @@ exports.handler = async (event) => {
   if (fbc) user_data.fbc = fbc;
   if (fbp) user_data.fbp = fbp;
   if (user_agent) user_data.client_user_agent = user_agent;
+  Object.assign(user_data, user_data_extra);
+  // Стабільний анонімний ідентифікатор відвідувача для зіставлення подій
+  if (fbp) user_data.external_id = [sha256(fbp)];
  
   const clientIp =
-    event.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    event.headers["x-nf-client-connection-ip"] ||
     event.headers["client-ip"] ||
+    event.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
     null;
   if (clientIp) user_data.client_ip_address = clientIp;
  
