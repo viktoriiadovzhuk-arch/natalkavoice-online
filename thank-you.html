@@ -17,7 +17,12 @@
   (function(){var c=document.cookie,t=Date.now(),h=location.hostname,d=/natalkavoice\.online$/.test(h)?';domain=.natalkavoice.online':'',e=';path=/;max-age=7776000;SameSite=Lax'+d;if(!/(?:^|; )_fbp=/.test(c))document.cookie='_fbp=fb.1.'+t+'.'+Math.floor(Math.random()*2147483647)+e;var q=new URLSearchParams(location.search).get('fbclid');if(q&&!/(?:^|; )_fbc=/.test(c))document.cookie='_fbc=fb.1.'+t+'.'+q+e;})();
   fbq('init', '2104850950366655');
   fbq('init', '1280801630257821');
-  fbq('track', 'PageView');
+  var pvId='pv_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+  fbq('track', 'PageView', {}, {eventID: pvId});
+  (function(){function ck(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
+    var b=JSON.stringify({event_name:'PageView',event_id:pvId,source_url:location.href,user_agent:navigator.userAgent,fbc:ck('_fbc'),fbp:ck('_fbp')});
+    ['meta-capi','meta-capi-2'].forEach(function(f){fetch('/.netlify/functions/'+f,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:b}).catch(function(){});});
+  })();
   // Покупку надсилаємо лише після того, як Monobank підтвердив оплату,
   // і лише раз на рахунок (повторне відкриття сторінки не рахується).
   (function(){
@@ -36,7 +41,7 @@
             function getCk(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}
             var body=JSON.stringify({event_name:'Purchase',event_id:evId,invoice_id:id,email:localStorage.getItem('mono_email')||'',value:val,currency:'UAH',source_url:location.href,user_agent:navigator.userAgent,fbc:getCk('_fbc'),fbp:getCk('_fbp')});
             ['meta-capi','meta-capi-2'].forEach(function(f){
-              fetch('/.netlify/functions/'+f,{method:'POST',headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
+              fetch('/.netlify/functions/'+f,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:body}).catch(function(){});
             });
           }else if(['created','processing','hold'].indexOf(s.status)>=0&&++tries<20){
             setTimeout(check,3000);
