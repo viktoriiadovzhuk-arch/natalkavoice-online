@@ -39,7 +39,7 @@
   to = "/adsnew/index.html"
   status = 200
  
-# Воронка: копія /ads з ціною 799 грн (своя оплата і подяка)
+# Воронка: копія /ads (своя оплата і подяка)
 [[redirects]]
   from = "/funnel"
   to = "/funnel.html"
